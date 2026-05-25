@@ -41,6 +41,35 @@ const config: Config = {
         destructive: {
           DEFAULT: "var(--destructive)",
         },
+        pea: {
+          900: "#0B2545",
+          700: "#13315C",
+          500: "#1E5AA8",
+        },
+        "pea-purple": {
+          600: "#6B4DE6",
+          100: "#EEEAFB",
+        },
+        status: {
+          progress: "#3B82F6",
+          "pending-close": "#6B4DE6",
+          "pending-cancel": "#F97316",
+          closed: "#10B981",
+          cancelled: "#EF4444",
+        },
+        stage: {
+          review: "#F59E0B",
+          sourcing: "#8B5CF6",
+          waiting: "#64748B",
+          progress: "#3B82F6",
+          closing: "#10B981",
+        },
+        aging: {
+          fresh: "#10B981",
+          mid: "#F59E0B",
+          warn: "#F97316",
+          crit: "#DC2626",
+        },
         sidebar: {
           DEFAULT: "var(--sidebar)",
           foreground: "var(--sidebar-foreground)",

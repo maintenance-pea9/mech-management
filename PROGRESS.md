@@ -67,3 +67,34 @@ Supabase project: `gdvnictmoldknaqsinju`
 - Supabase advisors still report `RLS Enabled No Policy` on non-User business tables; this is intentional Phase 1 default-deny behavior. They also report Auth leaked-password protection disabled, which must be enabled in the Supabase Dashboard.
 - The app exposes no signup route. Hosted Supabase self-signup settings still need Dashboard confirmation because the available tools do not expose an Auth settings mutation.
 - Do not start Phase 2 until this branch is reviewed/merged.
+
+## Phase 2 — Design System + Layout
+
+Status: Completed
+Completed on: 2026-05-25
+Branch: `codex/phase-2-design-system-layout`
+
+### Scope Completed
+
+- Added PEA-oriented design tokens in Tailwind and global CSS, plus Thai-friendly app typography with IBM Plex Sans Thai.
+- Added Thai formatter helpers for dates, currency, baht text, and aging buckets, with focused Vitest coverage.
+- Added enum label/option helpers for roles, departments, statuses, stages, procurement status, and document types.
+- Added shadcn/ui primitives used by the shell: card, badge, separator, sheet, avatar, skeleton, and input.
+- Built the protected app shell with a collapsible desktop sidebar, mobile drawer, topbar search, account summary, and logout action.
+- Added reusable Phase 2 UI components: `StatusBadge`, `StageBadge`, `AgingCell`, `MetricCard`, `PageHeader`, `EmptyState`, and route placeholders.
+- Added dashboard mock content and protected placeholder routes for tasks, approvals, documents, history, and settings. No Phase 3 RBAC/API enforcement or CRUD work was started.
+
+### Verification
+
+- `npm.cmd run lint` — passed with no ESLint warnings or errors.
+- `npm.cmd test` — passed; 3 Vitest files, 9 tests.
+- `npm.cmd run build` — passed; Next.js production build completed.
+- `npx.cmd prisma validate` — passed; Prisma schema is valid.
+- Playwright browser verification — passed; seeded ADMIN login by employee ID succeeded, desktop sidebar navigation reached 7 protected routes, mobile drawer navigation reached `/tasks`, the drawer closed after navigation, and console errors were 0.
+- Visual verification — desktop dashboard and mobile tasks screenshots were inspected; layout and Thai text rendered correctly.
+
+### Notes
+
+- Local Node commands that call HTTPS resources still require `NODE_OPTIONS=--use-system-ca` in this Windows environment.
+- Browser verification used a freshly restarted dev server after production build, because `next build` rewrites `.next` while a dev server is running.
+- Phase 2 intentionally keeps real work data empty/zero-state only. Jobs CRUD, RBAC API enforcement, approvals, documents, storage, and migrations remain for later phases.
