@@ -37,6 +37,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { access } from "@/lib/access";
 import { getDepartmentLabel, getRoleLabel } from "@/lib/enums";
 import { cn } from "@/lib/utils";
 
@@ -56,7 +57,6 @@ type NavigationItem = {
   href: string;
   label: string;
   icon: LucideIcon;
-  roles?: AppShellUser["role"][];
   badge?: string;
 };
 
@@ -80,7 +80,6 @@ const navigationGroups: NavigationGroup[] = [
         href: "/tasks/new",
         label: "ลงทะเบียนงานใหม่",
         icon: FilePlus2,
-        roles: ["ADMIN"],
       },
       { href: "/tasks", label: "ติดตามงานค้าง", icon: ListTodo },
     ],
@@ -93,7 +92,6 @@ const navigationGroups: NavigationGroup[] = [
         href: "/approvals",
         label: "งานรออนุมัติ",
         icon: BadgeCheck,
-        roles: ["SUPERVISOR"],
         badge: "0",
       },
     ],
@@ -143,12 +141,12 @@ export function AppShell({ children, user }: AppShellProps) {
       navigationGroups
         .map((group) => ({
           ...group,
-          items: group.items.filter(
-            (item) => !item.roles || item.roles.includes(user.role),
+          items: group.items.filter((item) =>
+            access.canAccessPath(user, item.href),
           ),
         }))
         .filter((group) => group.items.length > 0),
-    [user.role],
+    [user],
   );
 
   return (

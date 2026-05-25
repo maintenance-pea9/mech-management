@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { redirect } from "next/navigation";
 
+import { access } from "@/lib/access";
 import { getDb } from "@/lib/db";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -24,8 +25,11 @@ export type SessionUser = Prisma.UserGetPayload<{
 
 export async function getSessionUser(): Promise<SessionUser | null> {
   const supabase = createSupabaseServerClient();
-  const { data, error } = await supabase.auth.getClaims();
-  const authUserId = data?.claims.sub;
+  const {
+    data: { user: authUser },
+    error,
+  } = await supabase.auth.getUser();
+  const authUserId = authUser?.id;
 
   if (error || !authUserId) {
     return null;
@@ -48,6 +52,26 @@ export async function requireSessionUser() {
 
   if (!user) {
     redirect("/login");
+  }
+
+  return user;
+}
+
+export async function requirePathAccess(pathname: string) {
+  const user = await requireSessionUser();
+
+  if (!access.canAccessPath(user, pathname)) {
+    redirect(`/forbidden?from=${encodeURIComponent(pathname)}`);
+  }
+
+  return user;
+}
+
+export async function requireRole(role: SessionUser["role"]) {
+  const user = await requireSessionUser();
+
+  if (user.role !== role) {
+    redirect("/forbidden");
   }
 
   return user;

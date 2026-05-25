@@ -98,3 +98,34 @@ Branch: `codex/phase-2-design-system-layout`
 - Local Node commands that call HTTPS resources still require `NODE_OPTIONS=--use-system-ca` in this Windows environment.
 - Browser verification used a freshly restarted dev server after production build, because `next build` rewrites `.next` while a dev server is running.
 - Phase 2 intentionally keeps real work data empty/zero-state only. Jobs CRUD, RBAC API enforcement, approvals, documents, storage, and migrations remain for later phases.
+
+## Phase 3 — RBAC + Access Layer
+
+Status: Completed
+Completed on: 2026-05-25
+Branch: `codex/phase-3-rbac-access-layer`
+
+### Scope Completed
+
+- Added `src/lib/access.ts` as the centralized RBAC source for job scope, job editing, registration, approval, vehicle-field editing, protected-path checks, and app-route protection.
+- Added role and department unit coverage for ADMIN, SUPERVISOR, technicians in work departments, and technicians in PJS/KBC.
+- Updated server auth helpers to revalidate Supabase sessions with `auth.getUser()` before loading `public.User`.
+- Added direct page guards for `/tasks/new` and `/approvals`, plus a protected `/forbidden` page for role-denied navigation.
+- Expanded middleware protection to all current app routes and added role-aware redirects to `/forbidden?from=<path>`.
+- Updated the sidebar to use the same `access.canAccessPath()` policy as route enforcement, keeping UI visibility aligned with server access.
+
+### Verification
+
+- `npm.cmd run lint` — passed with no ESLint warnings or errors.
+- `npm.cmd test` — passed; 4 Vitest files, 14 tests.
+- `npm.cmd run build` — passed; Next.js production build completed.
+- `npx.cmd prisma validate` — passed; Prisma schema is valid.
+- Playwright browser verification — passed; ADMIN can open `/tasks/new` and is redirected from `/approvals` to `/forbidden`; SUPERVISOR can open `/approvals` and is redirected from `/tasks/new`; TECHNICIAN can open `/dashboard` and `/tasks` and is redirected from `/tasks/new` and `/approvals`.
+- Sidebar verification — passed; role-restricted links are visible only for the allowed role.
+- Browser console verification — passed; console errors were 0.
+
+### Notes
+
+- No Prisma schema change or database migration was required for Phase 3.
+- Local HTTPS commands still require `NODE_OPTIONS=--use-system-ca`.
+- Phase 3 validates department scope through `access.jobScope()` tests; real scoped Jobs listing/API behavior begins in Phase 4.
