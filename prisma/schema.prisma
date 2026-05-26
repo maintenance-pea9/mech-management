@@ -5,3 +5,194 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum UserRole {
+  ADMIN
+  SUPERVISOR
+  TECHNICIAN
+}
+
+enum Department {
+  PSK1
+  PSK2
+  PSC
+  PTC
+  PPJ
+}
+
+enum UserDepartment {
+  PSK1
+  PSK2
+  PSC
+  PTC
+  PPJ
+  PJS
+  KBC
+}
+
+enum JobStatus {
+  IN_PROGRESS
+  PENDING_APPROVAL_CLOSE
+  PENDING_APPROVAL_CANCEL
+  CLOSED
+  CANCELLED
+}
+
+enum PendingStage {
+  REVIEW
+  WAITING
+  SOURCING
+  IN_PROGRESS
+  CLOSING
+}
+
+enum ProcurementType {
+  STOCK
+  PURCHASE
+  HIRE
+}
+
+enum DocStatus {
+  DRAFT
+  PENDING_SIGN
+  SIGNED
+  ISSUED
+  VOID
+}
+
+model User {
+  id          String         @id @default(cuid())
+  authUserId  String         @unique @db.Uuid
+  employeeId  String         @unique
+  email       String         @unique
+  role        UserRole
+  department  UserDepartment
+  fullName    String
+  position    String
+  affiliation String?
+  avatarUrl   String?
+  active      Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  auditLogs   AuditLog[]
+}
+
+model Job {
+  id                 String            @id @default(cuid())
+  jobNo              String            @unique
+  jobType            String
+  assignedDept       Department
+  requesterUnit      String
+  status             JobStatus         @default(IN_PROGRESS)
+  pendingStage       PendingStage?     @default(REVIEW)
+  description        String            @db.Text
+  pendingDetail      String?           @db.Text
+  assigneeName       String?
+  operators          String?
+  assetBrandModel    String?
+  assetPlateNo       String?
+  workLocation       String?
+  receivedDate       DateTime
+  closedDate         DateTime?
+  approverName       String?
+  completionDocNo    String?
+  cancellationReason String?           @db.Text
+  rejectionReason    String?           @db.Text
+  note               String?           @db.Text
+  attachments        String[]
+  closingDocuments   String[]
+  procurementItems   ProcurementItem[]
+  fieldTrips         FieldTrip[]
+  documents          GeneratedDoc[]
+  auditLogs          AuditLog[]
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  @@index([assignedDept, status])
+  @@index([pendingStage])
+}
+
+model ProcurementItem {
+  id                  String          @id @default(cuid())
+  job                 Job             @relation(fields: [jobNo], references: [jobNo])
+  jobNo               String
+  seq                 String?
+  type                ProcurementType
+  vendor              String?
+  invoiceNo           String?
+  itemCount           Int?
+  amountInclVat       Decimal?        @db.Decimal(12, 2)
+  amountExclVat       Decimal?        @db.Decimal(12, 2)
+  withdrawDate        DateTime?
+  approvedDate        DateTime?
+  vendorDeliveredDate DateTime?
+  dueDate             DateTime?
+  attachments         String[]
+  createdAt           DateTime        @default(now())
+
+  @@index([jobNo])
+}
+
+model FieldTrip {
+  id            String    @id @default(cuid())
+  job           Job       @relation(fields: [jobNo], references: [jobNo])
+  jobNo         String
+  tripNo        Int       @default(1)
+  operatorIds   String[]
+  departureDate DateTime?
+  returnDate    DateTime?
+  location      String?
+  note          String?
+  createdAt     DateTime  @default(now())
+
+  @@index([jobNo])
+}
+
+model DocTemplate {
+  id          String         @id @default(cuid())
+  code        String
+  name        String
+  category    String
+  scope       String
+  contentJson Json
+  isLocked    Boolean        @default(false)
+  createdBy   String
+  version     Int            @default(1)
+  createdAt   DateTime       @default(now())
+  documents   GeneratedDoc[]
+}
+
+model GeneratedDoc {
+  id           String      @id @default(cuid())
+  documentNo   String      @unique
+  title        String
+  template     DocTemplate @relation(fields: [templateId], references: [id])
+  templateId   String
+  job          Job?        @relation(fields: [jobNo], references: [jobNo])
+  jobNo        String?
+  contentJson  Json
+  status       DocStatus   @default(DRAFT)
+  pdfUrl       String?
+  createdBy    String
+  createdAt    DateTime    @default(now())
+  issuedAt     DateTime?
+  voidedReason String?
+
+  @@index([templateId])
+  @@index([jobNo])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  job       Job?     @relation(fields: [jobId], references: [id])
+  jobId     String?
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  userName  String
+  action    String
+  fromValue String?
+  toValue   String?
+  timestamp DateTime @default(now())
+
+  @@index([jobId])
+  @@index([userId])
+}
